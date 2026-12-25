@@ -22,8 +22,8 @@ LoRa.begin(433E6);
 LoRa.beginPacket(); LoRa.write(buf, 9); LoRa.endPacket();
 ```
 
-* **Strengths:** smallest API surface, easiest to read, perfect for a fixed
-  9-byte telemetry frame, plenty of tutorials.
+* **Strengths:** smallest API surface, easiest to read, fits a fixed 9-byte
+  telemetry frame, plenty of tutorials.
 * **Limits:** SX127x family only, blocking transmit by default, no LoRaWAN,
   no FSK/other modulations.
 * **Best for:** the LocalNetwork examples, teaching, first prototypes.
@@ -39,8 +39,7 @@ radio.transmit(payload, len);
 
 * **Strengths:** one consistent API across **SX127x, SX126x, SX1280, LR11x0,
   CC1101, RF69, nRF24, Si443x**; non-blocking transmit/receive with
-  interrupts; radio settings as first-class values (bandwidth in Hz, spreading
-  factor as enum); **LoRaWAN stack included**; AX.25, RTTY, SSTV, Morse and
+  interrupts; bandwidth in kHz and frequency in MHz; **LoRaWAN stack included**; AX.25, RTTY, SSTV, Morse and
   more protocols on top.
 * **Cost:** more classes to learn (`Module`, `PhysicalLayer`, module object)
   and noticeably more flash — on an ATmega328P (Uno) heavy sketches exceed
@@ -51,15 +50,20 @@ radio.transmit(payload, len);
 ### Porting a `LoRa` sketch to RadioLib
 
 ```cpp
-// arduino-LoRa                          // RadioLib
-LoRa.setPins(CS, RST, IRQ);       Module m = new Module(CS, IRQ, RST);
-LoRa.begin(433E6);                SX1276 radio = &m; radio.begin(433.0);
-LoRa.setSpreadingFactor(10);       radio.setSpreadingFactor(10);
-LoRa.setSignalBandwidth(125E3);    radio.setBandwidth(125.0);
-LoRa.setTxPower(17);               radio.setTxPower(17);
-LoRa.enableCrc();                  // CRC on by default
-LoRa.beginPacket(); ... endPacket();  radio.transmit(buf, len);
-LoRa.parsePacket();                radio.startReceive();
+// arduino-LoRa                      // RadioLib
+                                     // global: CS, IRQ (DIO0), RST
+                                     SX1276 radio = new Module(5, 26, 14);
+LoRa.setPins(5, 14, 26);
+LoRa.begin(433E6);                   radio.begin(433.0);
+LoRa.setSpreadingFactor(10);         radio.setSpreadingFactor(10);
+LoRa.setSignalBandwidth(125E3);      radio.setBandwidth(125.0);
+LoRa.setCodingRate4(5);              radio.setCodingRate(5);
+LoRa.setTxPower(17);                 radio.setOutputPower(17);
+LoRa.enableCrc();                    radio.setCRC(true);
+LoRa.beginPacket();                  radio.transmit(buf, len);
+LoRa.write(buf, len);
+LoRa.endPacket();
+LoRa.parsePacket();                  radio.receive(buf, len);  // blocking
 ```
 
 ## 3. LoRaMac-node — the standard stack
@@ -83,13 +87,13 @@ src/                  RadioLib + LoRa + LocalPacket.h  (compiled)
   RadioLib.h            every RadioLib module and protocol
   LoRa.h / LoRa.cpp     classic arduino-LoRa API
   LocalPacket.h         9-byte LocalNetwork codec (original, unit-tested)
-examples/             147 sketches: RadioLib (by topic) + arduino-LoRa (root)
+examples/             149 sketches: RadioLib (by topic) + arduino-LoRa (root)
   LocalNetwork_Node/    original node example (protocol)
   LocalNetwork_Gateway/ original gateway example (JSON bridge)
 extras/
   mac/                  LoRaMac-node MAC, reference only, not compiled
   licenses/             upstream license texts
-  tests/                host unit tests (g++), run in CI
+  tests/                host unit tests and sketch simulation (g++), run in CI
 docs/                 this documentation
 ```
 

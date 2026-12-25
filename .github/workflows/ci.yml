@@ -15,6 +15,9 @@ jobs:
       - name: Run host unit tests
         run: extras/tests/run.sh
 
+      - name: Simulate node and gateway sketches
+        run: extras/tests/simulate.sh
+
   compile-examples:
     name: Compile LocalNetwork examples
     runs-on: ubuntu-latest

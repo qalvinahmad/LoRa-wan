@@ -76,13 +76,14 @@ freely as long as every id in the network is unique.
 
 * Starts at `0` for each boot, increments per transmitted frame.
 * Wraps `65535 → 0` — treat it as a *sequence hint*, not as a security token.
-* Use it to drop duplicates (re-transmissions of the same frame) and to spot
+* The examples do not check it; use it yourself to drop duplicates (re-transmissions of the same frame) and to spot
   gaps: `expected = last + 1` tells you how many frames were lost.
 
 ## Why no checksum inside the payload
 
 LoRa already appends a 2-byte CRC over the whole frame when
-`LoRa.enableCrc()` is enabled; a corrupted frame never reaches `decode()`.
+`LoRa.enableCrc()` is enabled; a frame with a CRC error is dropped before
+`decode()`.
 A second checksum would cost bytes on every packet to defend against errors
 the radio has already filtered. Field-range validation (table above) catches
 the *semantic* corruption case — a valid CRC over nonsense values — which is
@@ -91,18 +92,19 @@ the failure mode a checksum would not catch anyway.
 ## Air time
 
 Symbol time is `2^SF / BW`. With the defaults of the examples
-(SF10, 125 kHz, 8-symbol preamble, 9-byte payload) one frame is roughly:
+(125 kHz, coding rate 4/5, 8-symbol preamble, explicit header, CRC on, 9-byte
+payload) the Semtech time-on-air formula gives:
 
 | Spreading factor | Symbol time | One frame ≈  |
 | ---------------- | ----------- | ------------ |
-| SF7              | 1.0 ms      | ~15 ms       |
-| SF9              | 4.1 ms      | ~60 ms       |
-| SF10             | 8.2 ms      | ~115 ms      |
-| SF12             | 32.8 ms     | ~460 ms      |
+| SF7              | 1.0 ms      | 41 ms        |
+| SF9              | 4.1 ms      | 144 ms       |
+| SF10             | 8.2 ms      | 248 ms       |
+| SF12             | 32.8 ms     | 991 ms       |
 
 Higher SF = longer range and more robustness, but slower and more power hungry.
-SF7–SF9 is usually enough for 1 km line of sight; SF10–SF12 for the 3–5 km
-cases described in the README.
+Start with the default SF10, measure RSSI and SNR on site, and lower SF when
+the link has margin to spare.
 
 ## Security notes
 
@@ -118,7 +120,7 @@ The gateway prints one JSON object per line (115200 baud, newline delimited):
 
 ```json
 {"node":1,"dest":255,"cnt":12,"temp":28.4,"hum":72.0,"bat":84,"rssi":-95,"snr":7.5,"q":"Good"}
-{"bad":true,"len":4,"rssi":-101,"snr":32}
+{"bad":true,"len":4,"rssi":-101,"snr":3.2}
 {"stat":true,"rx":120,"ok":118,"bad":1,"wrongdest":1}
 ```
 

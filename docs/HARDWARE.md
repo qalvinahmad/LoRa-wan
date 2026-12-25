@@ -78,8 +78,8 @@ SX1262 radio = new Module(5, 26, 14);   // NSS, IRQ(DIO1), RESET
 * Long TX bursts at 17–20 dBm draw >120 mA peaks; a weak 3.3 V rail shows up
   as `LoRa init failed` or random CRC errors.
 * For battery nodes: the radio idle current is a few µA in sleep
-  (`LoRa.sleep()`), TX dominates the budget — see the power-profiling item in
-  the README roadmap.
+  (`LoRa.sleep()`), TX dominates the budget. The examples do not
+  use sleep modes yet.
 
 ## Antenna & range
 
@@ -89,26 +89,30 @@ SX1262 radio = new Module(5, 26, 14);   // NSS, IRQ(DIO1), RESET
   to kill a LoRa module.
 * Antenna placement matters more than TX power: 1–2 m above the ground plane,
   away from metal enclosures.
-* Range expectations (line of sight vs built-up) are documented in the
-  README's *Range* section: roughly **1–5 km** depending on SF, antenna and
-  terrain.
+* Range depends on spreading factor, antenna and terrain. This project has no
+  measured range figures, so test your own site.
 
 ## Frequencies and legal limits
 
 | Region | Common band | Example define |
 | ------ | ----------- | -------------- |
-| Europe | 863–865 / 868–870 MHz | `868E6` |
+| Europe | 433.05–434.79 / 863–870 MHz | `868.1E6` |
 | North America | 902–928 MHz | `915E6` |
 | China | 470–510 MHz, 433–435 MHz | `433E6` |
 | Other Asia | varies by country | check your regulator |
+
+The examples default to `433E6`, just below the European 433.05–434.79 MHz band,
+so change it to a frequency that is legal where you are.
 
 Band plans and power limits change: verify the current allocation with your
 national regulator (for example SDPPI/Kominfo in Indonesia, ETSI in Europe,
 FCC in the US) before deploying anything permanent.
 
 Duty-cycle rules (e.g. 1 % in the EU 868 MHz band) limit how often you may
-transmit: at 1 % duty cycle a 100 ms frame may be sent at most once every
-10 s — which is exactly what `TX_INTERVAL 10000` in the node example does.
+transmit. A 9-byte frame at SF10 takes about 248 ms, so a 1 % duty cycle allows
+one frame every 25 s. The node example sends every 10 s (`TX_INTERVAL 10000`):
+raise it, or use a lower spreading factor, where a 1 % limit applies. At SF7 a
+frame takes about 41 ms, which fits 10 s.
 
 ## Checklist before blaming the code
 

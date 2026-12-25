@@ -108,9 +108,11 @@ void loop() {
   Packet p;
   if (!decode(buf, len, p)) {
     statBad++;
-    char line[96];
-    snprintf(line, sizeof(line), "{\"bad\":true,\"len\":%u,\"rssi\":%d,\"snr\":%ld}",
-             (unsigned)len, (int)rssi, (long)(snr * 10));
+    char snrText[12], line[96];
+    formatTenths(snrText, sizeof(snrText),
+                 (int32_t)(snr >= 0 ? snr * 10.0f + 0.5f : snr * 10.0f - 0.5f));
+    snprintf(line, sizeof(line), "{\"bad\":true,\"len\":%u,\"rssi\":%d,\"snr\":%s}",
+             (unsigned)len, (int)rssi, snrText);
     Serial.println(line);
     return;
   }

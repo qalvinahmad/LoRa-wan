@@ -26,7 +26,7 @@ platform = espressif32
 board = esp32dev
 framework = arduino
 lib_deps =
-    symlink://../LoRa-wan      ; or a git URL once published
+    https://github.com/qalvinahmad/LoRa-wan.git
 ```
 
 Why one library instead of three? See [API_CHOICE.md](API_CHOICE.md).
@@ -96,6 +96,8 @@ Full spec, validation rules and extension guidance: [PROTOCOL.md](PROTOCOL.md).
 ```sh
 extras/tests/run.sh
 # 86 checks, 0 failures
+
+extras/tests/simulate.sh   # runs both sketches, passes frames through a file
 ```
 
 The packet codec is host-testable C++: no board, no IDE, just `g++`.

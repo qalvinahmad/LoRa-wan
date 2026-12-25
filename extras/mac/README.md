@@ -1,33 +1,31 @@
-# `extras/mac/` — LoRaMac-node MAC (referensi, tidak di-compile)
+# LoRaMac-node MAC sources (reference only)
 
-Salinan **lengkap** dari [`LoRaMac-node/src/mac`](https://github.com/Lora-net/LoRaMac-node) (Semtech / STACKFORCE, Revised BSD) — MAC layer LoRaWAN Class A/B/C beserta semua region (`EU868`, `US915`, `AU915`, `AS923`, `CN470`, `CN779`, `EU433`, `IN865`, `KR920`, `RU864`), crypto, parser/serializer, dan MAC commands.
+A copy of [`LoRaMac-node/src/mac`](https://github.com/Lora-net/LoRaMac-node) by
+Semtech and STACKFORCE: the LoRaWAN Class A/B/C MAC layer, its regions, crypto,
+parser, serializer and MAC commands. The files keep their
+copyright headers.
 
-## Kenapa ada di `extras/`, bukan `src/`
+## Why it is under `extras/`
 
-Arduino meng-compile **semua** `.c`/`.cpp` di dalam `src/` untuk setiap sketch.
-`LoRaMac.c` butuh dependensi yang sengaja tidak ikut dibundel di repo ini:
+Arduino compiles every `.c` and `.cpp` file under `src/` and ignores `extras/`.
+`LoRaMac.c` cannot be compiled here, because it needs parts of LoRaMac-node that
+this repository does not include:
 
-- `radio.h` + driver radio (`src/radio/`) — antarmuka radio Semtech, bukan RadioLib
-- `utilities.h`, `timer.h`, `systime.h`, `delay.h` (`src/system/`) — semuanya butuh *board HAL*
-- `boards/` (`spi-board.h`, `gpio-board.h`, `timer-board.h`, …) — khusus board STM32/LoRaMac-node
+- `radio.h` and the Semtech radio drivers (`src/radio/`)
+- `utilities.h`, `timer.h`, `systime.h`, `delay.h` (`src/system/`)
+- a board layer (`boards/`)
 
-Folder `extras/` secara resmi **diabaikan oleh Arduino IDE** (lihat spesifikasi layout library Arduino), jadi kode referensi ini tidak pernah masuk proses build dan tidak merusak sketch Anda.
+## Using it in a product
 
-## Kalau benar-benar mau menjalankannya
+You would have to port it:
 
-Butuh port, bukan salinan:
+1. Copy `src/radio/` and `src/system/` from LoRaMac-node.
+2. Write the board layer for your target: GPIO, SPI, timers, delays, system time.
+3. Provide the pin mapping for your radio.
 
-1. Salin `src/radio/` + `src/system/` dari LoRaMac-node.
-2. Tulis board HAL untuk target Anda (mis. ESP32: `gpio-board`, `spi-board`, `timer-board`, `delay-board`, `systime`).
-3. Sediakan `SX1276-board.h`/`.c` (mapping pin) — konfigurasi pin mengikuti wiring di `readme.md`.
+For LoRaWAN on Arduino without a port, use the sketches in
+[`examples/LoRaWAN/`](../../examples/LoRaWAN/), which use RadioLib.
 
-Untuk LoRaWAN di Arduino tanpa port tersebut, gunakan jalur yang sudah jalan:
-[`RadioLib` LoRaWAN](../../src/protocols/LoRaWAN/) — lihat `examples/LoRaWAN/`
-(`LoRaWAN_Starter`, `LoRaWAN_Reference`, `LoRaWAN_ABP`, `LoRaWAN_Class_C`,
-`LoRaWAN_Multicast`, `LoRaWAN_Package_Manager`).
+## License
 
-## Lisensi
-
-Revised BSD — teks lengkap di [`../licenses/LoRaMac-node-LICENSE`](../licenses/LoRaMac-node-LICENSE).
-File-file di folder ini disalin apa adanya dari upstream (`LoRaMac-node-master`)
-dan mempertahankan header copyright aslinya.
+Revised BSD, see [`../licenses/LoRaMac-node-LICENSE`](../licenses/LoRaMac-node-LICENSE).

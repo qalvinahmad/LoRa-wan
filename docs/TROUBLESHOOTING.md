@@ -69,14 +69,16 @@ Look at `q` in the JSON line:
 | `q` | Action |
 | --- | ------ |
 | Excellent / Good | nothing to do |
-| Fair | raise the antenna, reduce SF, shorten the cable to the antenna |
-| Weak | increase distance testing before raising TX power; check antenna band, add clearance from metal, consider a 1/4 wave antenna tuned to your frequency |
+| Fair | raise the antenna, raise SF on both ends, shorten the cable to the antenna |
+| Weak | test at a shorter distance first; check antenna band, add clearance from metal, consider a 1/4 wave antenna tuned to your frequency |
 
-RSSI around −110 dBm or SNR below 0 dB is the edge of decodability: reduce
-spreading factor (faster, less processing gain) or improve placement.
+If the link is weak, raise the spreading factor on both ends (slower, but
+decodable at a lower SNR) or improve placement. For reference, the SX1276
+datasheet puts the SNR limit near −7.5 dB at SF7, −15 dB at SF10 and −20 dB at
+SF12.
 
-### Range is far below the advertised 1–5 km
-* SF12 ≠ magic: obstacles and 2.4 GHz noise dominate.
+### Range is shorter than expected
+* Obstacles between the antennas usually matter more than the spreading factor.
 * Antenna type and height matter more than `setTxPower()`.
 * Duty cycle limits may force you to longer intervals (EU 868: 1 %).
 
