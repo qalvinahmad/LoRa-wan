@@ -14,6 +14,15 @@ An Arduino library for small sensor networks over LoRa radio, without internet o
 
 The picture shows real output of both sketches, run on a computer by `extras/tests/simulate.sh`. Frames pass through a file there, so RSSI and SNR are fixed test values and not radio measurements.
 
+## Preview
+
+| | | |
+|---|---|---|
+| <img src="assets/previews/preview-1.png" alt="LoRa Local Network preview 1" /> | <img src="assets/previews/preview-2.png" alt="LoRa Local Network preview 2" /> | <img src="assets/previews/preview-3.png" alt="LoRa Local Network preview 3" /> |
+| <img src="assets/previews/preview-4.png" alt="LoRa Local Network preview 4" /> | <img src="assets/previews/preview-5.png" alt="LoRa Local Network preview 5" /> | <img src="assets/previews/preview-6.png" alt="LoRa Local Network preview 6" /> |
+
+[Watch the promo video](assets/demo.mp4)
+
 ## LoRa or LoRaWAN?
 
 The two are different, and despite its name this repository is mainly about the first:
@@ -128,10 +137,28 @@ Both need only `g++`. CI runs them and compiles the two sketches for Arduino Uno
 - [Hardware and wiring](docs/HARDWARE.md)
 - [Choosing between LoRa.h, RadioLib and LoRaMac-node](docs/API_CHOICE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Changelog](CHANGELOG.md): what changed and when
 
 ## Ideas for later
 
 None of these exist yet: acknowledgements, payload encryption, an MQTT gateway, node registration, deep-sleep examples.
+
+## Tech stack
+
+C++ · Arduino · ESP32 · LoRa · RadioLib · GitHub Actions
+
+## How it works
+
+```text
+sensor → node → 9-byte frame → LoRa radio → gateway → check → one line of JSON
+```
+
+1. The node reads its values and packs them into a fixed 9-byte frame. Values outside the allowed range are refused before sending.
+2. The radio adds a checksum and sends the frame. A frame that arrives damaged is dropped.
+3. The gateway checks the length and the range of every field, then checks whether the frame is addressed to it.
+4. A valid frame is printed as one line of JSON on the serial port, together with signal strength, for a computer to read.
+
+The frame format is described field by field in [PROTOCOL.md](docs/PROTOCOL.md).
 
 ## License
 
